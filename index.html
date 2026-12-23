@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#140f24">
+  <title>Pokemon Clash Royale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- =========================================================
+       SCREEN 1: INTRO / TITLE (Live Blurred Demo Battle Behind)
+       ========================================================= -->
+  <section class="screen scr-intro" id="scrIntro">
+    <canvas id="demoCv" class="demo-bg-canvas"></canvas>
+    <div class="intro-vignette"></div>
+
+    <div class="intro-audio-bar">
+      <button class="icon-pill" id="btnIntroSfx" type="button" title="Efectos de sonido">🔊</button>
+      <button class="icon-pill" id="btnIntroMus" type="button" title="Música">🎵</button>
+    </div>
+
+    <div class="intro-center">
+      <div class="intro-crown-crest" aria-hidden="true">
+        <span class="crest-crown">👑</span>
+        <div class="crest-pokeball"></div>
+      </div>
+
+      <div class="logo-lockup">
+        <span class="logo-top">POKEMON</span>
+        <h1 class="logo-main">CLASH<br>ROYALE</h1>
+      </div>
+
+      <p class="intro-tagline">Elige tu mazo de 6 Pokémon · Conquista las 3 Coronas</p>
+
+      <button class="btn-start-hero" id="btnStartIntro" type="button">
+        <span class="btn-shine"></span>
+        INICIAR
+      </button>
+
+      <div class="intro-pills">
+        <span>1.025 Pokémon</span>
+        <span>•</span>
+        <span>Arena 9:16</span>
+        <span>•</span>
+        <span>Elixir Stamina</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: POKÉMON DECK SELECTION (6 Strict Stamina Slots)
+       ========================================================= -->
+  <section class="screen scr-select" id="scrSelect" hidden>
+    <header class="sel-header">
+      <button class="back-btn" id="btnBackIntro" type="button" aria-label="Volver">‹</button>
+      <div class="sel-title-wrap">
+        <small>MAZO DE BATALLA · 6 POKÉMON</small>
+        <h2>Selección de Equipo</h2>
+      </div>
+      <div class="sel-head-actions">
+        <button class="mini-btn gold" id="btnRandomDeck" type="button" title="Generar mazo aleatorio">🎲 Azar</button>
+        <button class="mini-btn" id="btnClearDeck" type="button" title="Vaciar mazo">Limpiar</button>
+      </div>
+    </header>
+
+    <!-- 6 Required Stamina Slots: 1x10, 1x9, 1x7, 1x5, 2x3 -->
+    <div class="deck-slots-wrap">
+      <div class="deck-slots" id="deckSlots"></div>
+    </div>
+
+    <!-- Live Stat Preview Bar for Hovered / Last Selected Pokémon -->
+    <div class="mon-preview" id="monPreview">
+      <div class="mp-hint">Pulsa un hueco o selecciona Pokémon por su coste de Stamina (1×10 · 1×9 · 1×7 · 1×5 · 2×3)</div>
+    </div>
+
+    <!-- Stamina Tier Filter Tabs -->
+    <div class="tier-tabs" id="tierTabs"></div>
+
+    <!-- Generation Filter + Search -->
+    <div class="search-gen-row">
+      <input type="search" id="searchInput" class="search-input" placeholder="Buscar Pokémon..." autocomplete="off">
+      <select id="genSelect" class="gen-select" aria-label="Generación">
+        <option value="0">Todas Gen</option>
+        <option value="1">Gen 1</option>
+        <option value="2">Gen 2</option>
+        <option value="3">Gen 3</option>
+        <option value="4">Gen 4</option>
+        <option value="5">Gen 5</option>
+        <option value="6">Gen 6</option>
+        <option value="7">Gen 7</option>
+        <option value="8">Gen 8</option>
+        <option value="9">Gen 9</option>
+      </select>
+    </div>
+
+    <!-- Scrollable Roster Grid -->
+    <div class="dex-scroll" id="dexScroll">
+      <div class="dex-grid" id="dexGrid"></div>
+    </div>
+
+    <!-- Bottom Launch Battle Bar -->
+    <footer class="sel-footer">
+      <div class="deck-status-txt" id="deckStatusTxt">Faltan 6 Pokémon</div>
+      <button class="btn-battle-go" id="btnLaunchBattle" type="button" disabled>
+        ⚔️ ¡INICIAR BATALLA!
+      </button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 3: BATTLE (Arena + Clash Royale Wooden Card Dock)
+       ========================================================= -->
+  <section class="screen scr-battle" id="scrBattle" hidden>
+    <div class="arena-wrap" id="arenaWrap">
+      <canvas id="battleCv"></canvas>
+
+      <!-- Top-Left Rival HUD (Pokéball + Name + Trophies) -->
+      <div class="hud-rival">
+        <div class="rival-name-row">
+          <span class="hud-pokeball" aria-hidden="true"></span>
+          <span id="hudRivalName">ポケモンマスター</span>
+        </div>
+        <div class="rival-trophy-row">
+          <span class="trophy-ico">🏆</span>
+          <span id="hudRivalTrophies">60</span>
+        </div>
+      </div>
+
+      <!-- Small Pause Button tucked below Rival HUD -->
+      <button class="hud-pause-btn" id="btnPause" type="button" title="Pausa">⏸</button>
+
+      <!-- Top-Right Timer Pill -->
+      <div class="hud-timer-box" id="hudTimerBox">
+        <span class="timer-label" id="hudTimerLabel">Time left:</span>
+        <b class="timer-val" id="hudTimerVal">3:00</b>
+      </div>
+
+      <!-- Right-Edge Vertical Crown Scoreboard (Red vs Blue) -->
+      <div class="hud-crowns-edge">
+        <div class="crown-pill enemy" id="crownBoxE">
+          <span class="crown-num" id="crownsE">0</span>
+          <span class="crown-ico">👑</span>
+        </div>
+        <div class="crown-pill player" id="crownBoxP">
+          <span class="crown-ico">👑</span>
+          <span class="crown-num" id="crownsP">0</span>
+        </div>
+      </div>
+
+      <!-- Emote Popup Menu (above Emote button) -->
+      <div class="emote-popover" id="emotePopover" hidden>
+        <button type="button" data-emote="⚡">⚡</button>
+        <button type="button" data-emote="🔥">🔥</button>
+        <button type="button" data-emote="👑">👑</button>
+        <button type="button" data-emote="😄">😄</button>
+        <button type="button" data-emote="😤">😤</button>
+      </div>
+    </div>
+
+    <!-- Bottom Wooden Plank Deck Dock (Matches Reference Image!) -->
+    <div class="deck-dock" id="deckDock">
+      <div class="dock-cards-row">
+        <!-- Left Utility Column: Emote Bubble + "Next:" Preview Card -->
+        <div class="dock-left-col">
+          <button class="emote-btn" id="btnEmote" type="button" aria-label="Emotes">
+            <span>•••</span>
+          </button>
+          <div class="next-wrap">
+            <span class="next-label">Next:</span>
+            <div class="next-card" id="nextCard"></div>
+          </div>
+        </div>
+
+        <!-- 5 Active Hand Cards (Option B!) -->
+        <div class="hand-cards" id="handCards"></div>
+      </div>
+
+      <!-- Purple Stamina / Elixir Bar (Max: 10) -->
+      <div class="elixir-row">
+        <div class="elixir-drop-badge">
+          <div class="elixir-drop-icon">💧</div>
+          <div class="elixir-readout">
+            <b id="elixirInt">5</b>
+            <small>Max: 10</small>
+          </div>
+        </div>
+        <div class="elixir-bar-track" id="elixirTrack">
+          <div class="elixir-bar-fill" id="elixirFill"></div>
+          <div class="elixir-bar-ticks" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="modal-overlay" id="ovPause" hidden>
+      <div class="modal-box">
+        <h3>BATALLA EN PAUSA</h3>
+        <div class="modal-audio-row">
+          <button class="mini-btn" id="btnPauseSfx" type="button">🔊 SFX: ON</button>
+          <button class="mini-btn" id="btnPauseMus" type="button">🎵 Música: ON</button>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-modal primary" id="btnResume" type="button">Continuar</button>
+          <button class="btn-modal" id="btnQuitToSelect" type="button">Cambiar Equipo</button>
+          <button class="btn-modal danger" id="btnQuitToIntro" type="button">Salir al Inicio</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- End of Battle Overlay -->
+    <div class="modal-overlay" id="ovEnd" hidden>
+      <div class="modal-box end-box">
+        <div class="end-kicker" id="endKicker">BATALLA FINALIZADA</div>
+        <h3 class="end-title" id="endTitle">¡VICTORIA!</h3>
+        <p class="end-reason" id="endReason"></p>
+
+        <div class="end-crowns-board">
+          <div class="ecb-side player">
+            <span class="ecb-tag">TÚ</span>
+            <div class="ecb-crowns" id="endCrownsP"></div>
+          </div>
+          <span class="ecb-vs">VS</span>
+          <div class="ecb-side enemy">
+            <span class="ecb-tag" id="endEnemyTag">RIVAL</span>
+            <div class="ecb-crowns" id="endCrownsE"></div>
+          </div>
+        </div>
+
+        <div class="end-stats" id="endStats"></div>
+
+        <div class="end-team-strip" id="endTeamP"></div>
+
+        <div class="modal-actions">
+          <button class="btn-modal primary" id="btnRematch" type="button">🔄 Revancha</button>
+          <button class="btn-modal" id="btnChangeDeck" type="button">🧩 Cambiar Equipo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
